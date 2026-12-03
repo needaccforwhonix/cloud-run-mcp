@@ -85,7 +85,10 @@ const defaultServiceName = process.env.DEFAULT_SERVICE_NAME;
 const skipIamCheck = process.env.SKIP_IAM_CHECK !== 'false';
 // Values for RUN_INGRESS_POLICY could be: "INGRESS_TRAFFIC_ALL", "INGRESS_TRAFFIC_INTERNAL_ONLY", "INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER"
 const ingress = process.env.RUN_INGRESS_POLICY || undefined;
-const enableHostValidation = process.env.ENABLE_HOST_VALIDATION === 'true';
+const enableHostValidation =
+  process.env.ENABLE_HOST_VALIDATION !== undefined
+    ? process.env.ENABLE_HOST_VALIDATION !== 'false'
+    : !(gcpInfo && gcpInfo.project);
 const allowedHosts = process.env.ALLOWED_HOSTS
   ? process.env.ALLOWED_HOSTS.split(',')
   : undefined;
@@ -116,7 +119,7 @@ async function getServer(accessToken = getDefaultAccessToken()) {
   const effectiveRegion =
     envRegion || (gcpInfo && gcpInfo.region) || 'europe-west1';
 
-  if (shouldStartStdio() || !(gcpInfo && gcpInfo.project)) {
+  if (shouldStartStdio()) {
     console.log('Using tools optimized for local or stdio mode.');
     // Pass the determined defaults to the local tool registration
     await registerTools(server, {
